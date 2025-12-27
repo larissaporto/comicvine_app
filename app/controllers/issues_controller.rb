@@ -4,17 +4,9 @@ class IssuesController < ApplicationController
   def show
     resource_id = params[:resource_id] # "4000-36430"
 
-    client = Comicvine::Client.new
-    data = client.issue(
-      resource_id,
-      field_list: "id,name,issue_number,description,character_credits,api_detail_url,image,volume,cover_date"
-    )
+    props = Comicvine::IssuePageBuilder.new.build(resource_id)
 
-    issue = data.fetch(results)
-    render inertia: "Issues/Show", props: {
-      resourceId: resource_id,
-      sourceApiUrl: "#{Comicvine::Client::BASE_URL}/issue/#{resource_id}/"
-    }
+    render inertia: "Issues/Show", props: props.merge(resourceId: resource_id)
 
   rescue Comicvine::Client::Error => e
     render inertia: "Issues/Show", props: {

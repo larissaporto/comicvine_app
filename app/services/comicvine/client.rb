@@ -20,7 +20,24 @@ module Comicvine
       get("issue/#{resource_id}/", field_list:)
     end
 
+    def character_by_detail_url(api_detail_url, field_list: nil)
+      # api_detail_url example:
+      # "https://comicvine.gamespot.com/api/character/4005-1807/"
+      path = path_from_api_detail_url(api_detail_url)
+      get(path, field_list: field_list)
+    end
+
     private
+
+    def path_from_api_detail_url(url)
+      uri = URI.parse(url)
+
+      # "/api/character/4005-1807/" -> "character/4005-1807/"
+      uri.path.sub(%r{\A/api/}, "")
+
+    rescue URI::InvalidURIError
+      raise RequestError, "Invalid api_detail_url: #{url.inspect}"
+    end
 
     def connection
       @connection ||= Faraday.new(url: BASE_URL) do |f|
@@ -30,6 +47,8 @@ module Comicvine
     end
 
     def get(path, field_list: nil)
+      path = path.sub(%r{\A/+}, "")
+
       params = {
         api_key: @api_key,
         format: "json"
