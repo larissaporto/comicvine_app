@@ -4,10 +4,16 @@ module Comicvine
   class IssuePageBuilder
     ISSUE_FIELDS = "id,name,description,image,character_credits,api_detail_url".freeze
     CHARACTER_FIELDS = "id,name,image,api_detail_url".freeze
+    ALLOWED_ATTRS = %w[href title target rel].freeze
+
+    ALLOWED_TAGS = %w[
+      p br i em b strong ul ol li a blockquote
+    ].freeze
 
     def initialize(client: Comicvine::Client.new, cache: Rails.cache)
       @client = client
       @cache = cache
+      @sanitizer = Rails::Html::SafeListSanitizer.new
     end
 
     def build(resource_id)
@@ -20,7 +26,7 @@ module Comicvine
         issue: {
           id: issue["id"],
           name: issue["name"],
-          description_html: issue["description"],
+          description_html: sanitize_description(issue["description"]),
           cover_image: pick_image(issue["image"])
         },
         characters: characters,
@@ -29,6 +35,16 @@ module Comicvine
     end
 
     private
+
+    def sanitize_description(html)
+      return nil if html.nil?
+
+      cleaned = @sanitizer.sanitize(
+        html,
+        tags: ALLOWED_TAGS,
+        attributes: ALLOWED_ATTRS
+      )
+    end
 
     def cached_issue(resource_id)
       @cache.fetch("comicvine:issue:#{resource_id}", expires_in: 12.hours) do
@@ -46,7 +62,7 @@ module Comicvine
           name: char["name"],
           image_url: pick_character_image(char["image"])
         }
-      rescue
+      rescue StandardError
         {
           id: c["id"],
           name: c["name"],

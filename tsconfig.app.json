@@ -30,5 +30,10 @@
       "~/*": ["app/javascript/*"]
     }
   },
-  "include": ["app/javascript"]
+  "include": [
+    "app/javascript",
+    "app/javascript/pages/**/*.test.ts",
+    "app/javascript/pages/**/*.test.tsx",
+    "vitest.setup.ts"
+  ]
 }

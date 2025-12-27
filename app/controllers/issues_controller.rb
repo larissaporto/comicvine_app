@@ -2,7 +2,7 @@
 
 class IssuesController < ApplicationController
   def show
-    resource_id = params[:resource_id] # "4000-36430"
+    resource_id = params[:resource_id] # "4000-36430" or "4000-36544"
 
     props = Comicvine::IssuePageBuilder.new.build(resource_id)
 
