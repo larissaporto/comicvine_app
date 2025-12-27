@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import Show from "./Show";
+import Show from "../../pages/Issues/Show";
 
 // Mock Inertia Head so tests don't depend on Inertia internals
 vi.mock("@inertiajs/react", () => ({
